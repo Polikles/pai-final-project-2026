@@ -10,19 +10,22 @@ The student is **90% confident** that **fewer than 10% of all rolls** will end o
 
 ## Model
 
-All players start on space 0 of a loop of 40 numbered spaces. A turn is one roll of two fair six-sided dice. The player advances by their sum and wraps around after space 39. Everyone takes one turn per round. Each space is neutral and doubles are ordinary rolls. Count destinations once all players have moved in the round.
+All players start on space 0 of a loop of 40 numbered spaces. Each movement roll uses two fair six-sided dice. The player advances by their sum and wraps around after space 39. Everyone has one scheduled turn per round.
 
-Generate 1,000 simulated games for each of the 2-, 3-, and 4-player settings. Run each game for 100 rounds and use its prefixes for the 10-, 20-, 60-, 80-, and 100-round comparisons. The generator seed is `20261205`. [The round-count reference](sources.md) motivates the 60-round setting.
+- **Baseline.** Each player rolls once per turn, with every field treated as neutral.
+- **Doubles control.** The first and second consecutive doubles in a turn each move the player and earn another roll. A third sends the player directly to jail on space 10 and ends their turn. An ordinary landing on space 10 is a visit. While in jail the player attempts to roll doubles on each turn. The first successful attempt releases them and moves them by the sum of the dice, ending the turn. On the third attempt, the player moves with the result even when the dice differ. The fines and card options are outside the movement model, and every other field stays neutral. [Hasbro's classic rules](https://www.hasbro.com/common/instruct/00009.pdf#page=3)
+
+Generate 1,000 games per rule set for each of the 2-, 3-, and 4-player settings. Run each game for 100 rounds and use its prefixes for the 10-, 20-, 60-, 80-, and 100-round comparisons. The same first roll, generated with seed `20261205`, is used for each paired turn in both variants. Extra rolls use a separate stream with seed `167911429`. [The round-count reference](sources.md) motivates the 60-round setting.
 
 ## Measures
 
 | Measure | Numerator | Denominator |
 | --- | --- | --- |
-| Exactly one on a space | Sampled rounds ending with exactly one player on that space | Sampled rounds |
-| Two or more on a space | Sampled rounds ending with at least two players on that space | Sampled rounds |
-| Shared turns across the board | Turns ending on a space with at least one other player at the end of the same round | All turns in the sampled rounds |
+| Exactly one on a space | Sampled rounds in which exactly one player's final move reaches that space | Sampled rounds |
+| Two or more on a space | Sampled rounds in which at least two players' final moves reach that space | Sampled rounds |
+| Shared turns across the board | Turns whose final destination is also reached by another player in the same round | All scheduled turns in the sampled rounds |
 
-Use rounds 1 through the selected round for cumulative estimates or select the last round alone. Each field event contributes at most once per round to its heatmap. A round with all three players on one space contributes one event to that space's shared heatmap and three turns to the shared-turn measure. Keep all ties in the rankings.
+Count each player's final destination after their turn, including transfers to jail. The first two failed attempts in jail contribute no landing and still count as scheduled turns. Use rounds 1 through the selected round for cumulative estimates or select the last round alone. Each field event contributes at most once per round to its heatmap. If all three players' final moves reach the same space, it contributes one event to that space's shared heatmap and three turns to the shared-turn measure. Keep all ties in the rankings.
 
 Consecutive rounds from a game share a trajectory. Use whole games as the independent units when estimating sampling uncertainty across rounds.
 
@@ -40,9 +43,21 @@ Across each generated game counted once through round 100, 56,799 of 900,000 tur
 
 Regenerating the landing data produced an identical file. A numerical check compared all field rates against the exact model, calculated by propagating the two-dice distribution round by round. The reported rates describe the simulated rules and carry sampling variation.
 
-## Follow-up control
+## Doubles control results
 
-Run a separate comparison with the official doubles behavior later. Allow the extra rolls from doubles and account for the third consecutive double sending a player to jail. Keep the final destination of each player's turn as the unit of comparison.
+The table gives the percentage of scheduled turns with a shared landing across all rounds up to each horizon.
+
+| Players | 10 rounds | 20 rounds | 60 rounds | 80 rounds | 100 rounds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 4.05% | 3.26% | 2.77% | 2.64% | 2.66% |
+| 3 | 8.19% | 6.71% | 5.36% | 5.23% | 5.16% |
+| 4 | 11.92% | 9.41% | 7.95% | 7.78% | 7.66% |
+
+Across each generated game counted once through round 100, 51,435 of 900,000 scheduled turns (5.72%) ended in shared landings. The baseline was 6.31%, a difference of −0.60 percentage points using the unrounded rates. Players stayed in jail without moving on 6,235 scheduled turns in the control. The shared-turn rate was lower in each of the 15 cumulative comparisons.
+
+Over 60 rounds with four players, the most frequent exactly-one landing shifted from field 07 (9.50% of rounds) to field 10 (10.87%), which receives players sent to jail. The most frequent shared landing stayed at field 07 (0.63% and 0.58% of rounds, respectively).
+
+The rerun reproduced all baseline field counts at every horizon. Unit tests check extra rolls, jail entry, release, and ordinary visits to field 10. The results are simulation estimates for the chosen jail strategy.
 
 ## Reproduce locally
 
@@ -50,6 +65,7 @@ Use Node.js in a Linux checkout or a temporary Linux directory. The simulation a
 
 ```sh
 npm ci
+node --test
 node scripts/simulate.mjs
 node tools/check.mjs
 npm run build

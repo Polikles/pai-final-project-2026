@@ -13,3 +13,4 @@ If a later record replaces an earlier decision, link the two records.
 ## Decisions
 
 - [0001 — Precompute simulation results](0001-precompute-simulation-results.md)
+- [0002 — Pair the doubles control with the baseline](0002-pair-the-doubles-control.md)
