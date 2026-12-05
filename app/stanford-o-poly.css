@@ -97,8 +97,7 @@
 .poly-info p,
 .poly-info li,
 .poly-info dd,
-.poly-comparison-note,
-.poly-chart p {
+.poly-comparison-note {
   text-align: justify;
   hyphens: auto;
 }
@@ -351,9 +350,10 @@
 }
 
 .poly-chart p {
-  max-width: 76ch;
   margin: 0.4rem 0;
   color: var(--muted);
+  text-align: justify;
+  hyphens: none;
 }
 
 .poly-chart-legend {
