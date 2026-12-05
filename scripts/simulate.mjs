@@ -1,7 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { boardSize, jailField, takeDoublesTurn } from './doubles.mjs';
 
-const trials = 1_000;
+const [mode, requestedTrials, ...extraArguments] = process.argv.slice(2);
+const supplemental = mode === '--games';
+const trials = supplemental ? Number(requestedTrials) : 1_000;
 const seed = 20_261_205;
 const extraRollSeed = 167_911_429;
 const playerCounts = [2, 3, 4];
@@ -10,6 +12,14 @@ const maxRounds = Math.max(...horizons);
 const rules = ['baseline', 'doubles'];
 const roundWindows = ['allRounds', 'lastRound'];
 const csvHeader = 'players,rounds,rule_set,round_window,space,sampled_rounds,exactly_one_rounds,multiple_rounds,shared_turns';
+
+if (
+  extraArguments.length || (supplemental ? !/^\d+$/.test(requestedTrials) : requestedTrials !== undefined)
+  || (mode !== undefined && mode !== '--from-csv' && !supplemental)
+  || trials < 1 || !Number.isSafeInteger(trials * maxRounds * Math.max(...playerCounts))
+) {
+  throw new Error('Use node scripts/simulate.mjs [--from-csv | --games <positive integer>].');
+}
 
 // Park–Miller generator. Its nonzero states split evenly into six die faces.
 const modulus = 2_147_483_647;
@@ -37,15 +47,23 @@ function emptyCounts() {
   };
 }
 
-function countLandings(counts, occupancy) {
-  for (const [field, players] of occupancy.entries()) {
+function recordLanding(occupancy, fields, field) {
+  if (occupancy[field] === 0) fields.push(field);
+  occupancy[field] += 1;
+}
+
+function countLandings(counts, occupancy, fields) {
+  for (const field of fields) {
+    const players = occupancy[field];
     if (players === 1) {
       counts.exactlyOne[field] += 1;
     } else if (players > 1) {
       counts.multiple[field] += 1;
       counts.sharedTurns[field] += players;
     }
+    occupancy[field] = 0;
   }
+  fields.length = 0;
 }
 
 function summarize(countsByRound) {
@@ -80,29 +98,28 @@ function simulate(playerCount, firstRoll, extraRoll) {
   const doublesRounds = Array.from({ length: maxRounds }, emptyCounts);
   const baselineOccupancy = new Uint8Array(boardSize);
   const doublesOccupancy = new Uint8Array(boardSize);
+  const baselineFields = [];
+  const doublesFields = [];
 
   for (let trial = 0; trial < trials; trial += 1) {
     const positions = Array(playerCount).fill(0);
     const doublesPlayers = Array.from({ length: playerCount }, () => ({ position: 0, jailAttempts: null }));
 
     for (let round = 0; round < maxRounds; round += 1) {
-      baselineOccupancy.fill(0);
-      doublesOccupancy.fill(0);
-
       for (let player = 0; player < playerCount; player += 1) {
         const roll = firstRoll();
         const baselineDestination = (positions[player] + roll.total) % boardSize;
         positions[player] = baselineDestination;
-        baselineOccupancy[baselineDestination] += 1;
+        recordLanding(baselineOccupancy, baselineFields, baselineDestination);
 
         const doublesDestination = takeDoublesTurn(doublesPlayers[player], roll, extraRoll);
         if (doublesDestination !== null) {
-          doublesOccupancy[doublesDestination] += 1;
+          recordLanding(doublesOccupancy, doublesFields, doublesDestination);
         }
       }
 
-      countLandings(baselineRounds[round], baselineOccupancy);
-      countLandings(doublesRounds[round], doublesOccupancy);
+      countLandings(baselineRounds[round], baselineOccupancy, baselineFields);
+      countLandings(doublesRounds[round], doublesOccupancy, doublesFields);
     }
   }
 
@@ -184,7 +201,8 @@ function scenariosFromCsv(csv) {
   return playerCounts.flatMap((players) => horizons.map((rounds) => scenarios.get(`${players},${rounds}`)));
 }
 
-const csvPath = new URL('../data/simulation.csv', import.meta.url);
+const csvName = supplemental ? `simulation-${trials}.csv` : 'simulation.csv';
+const csvPath = new URL(`../data/${csvName}`, import.meta.url);
 const fromCsv = process.argv[2] === '--from-csv';
 const csv = fromCsv ? readFileSync(csvPath, 'utf8') : simulateCsv();
 const data = {
@@ -202,4 +220,6 @@ if (!fromCsv) {
   mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
   writeFileSync(csvPath, csv);
 }
-writeFileSync(new URL('../app/simulation.json', import.meta.url), JSON.stringify(data) + '\n');
+if (!supplemental) {
+  writeFileSync(new URL('../app/simulation.json', import.meta.url), JSON.stringify(data) + '\n');
+}

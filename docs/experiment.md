@@ -59,6 +59,20 @@ Over 60 rounds with four players, the most frequent exactly-one landing shifted 
 
 The rerun reproduced all baseline field counts at every horizon. Unit tests check extra rolls, jail entry, release, and ordinary visits to field 10. The results are simulation estimates for the chosen jail strategy.
 
+## Sample size check
+
+We repeated the comparison at 10,000 and 100,000 games per player count and rule set using the same seeds and horizons. This checks whether the estimates are sensitive to the number of simulated games.
+
+| Games per setting | Baseline shared turns | Monopoly doubles shared turns |
+| ---: | ---: | ---: |
+| 1,000 | 6.311% | 5.715% |
+| 10,000 | 6.255% | 5.715% |
+| 100,000 | 6.269% | 5.721% |
+
+These rates pool the 100-round games for all player counts. In the 15 cumulative comparisons per rule set, the largest difference from the 100,000-game rate was 0.331 percentage points for 1,000 games and 0.111 points for 10,000 games. Every rate stayed on the same side of the 10% threshold at all three sample sizes.
+
+Field rankings were more sensitive. For the 60-round comparison, the leading field changed from 1,000 to 100,000 games in 7 of the 12 rankings across player counts, rule sets, and landing measures. For instance, field 07 led exactly-one landings with four players under the baseline at 1,000 games. At 100,000 games, field 08 led at 9.411% of rounds, only 0.021 percentage points ahead of field 07. The larger CSVs make these close rankings available for comparison. The interactive view uses the original 1,000-game data.
+
 ## Reproduce locally
 
 Open the repository's `index.html` in a browser for a portable preview. The file contains the interface, styles, and both sets of simulated results.
@@ -77,3 +91,5 @@ npm run dev
 The simulation writes [the CSV dataset](../data/simulation.csv) and derives `app/simulation.json` from it. Run `node scripts/simulate.mjs --from-csv` to rebuild the JSON from the existing CSV. Run `npm run portable` after changing the interface or data to refresh `index.html`. The PAI upload uses the `app/` folder.
 
 The CSV gives one row per space, rule set, player count, round count, and round window. `allRounds` covers the rounds through the selected round, while `lastRound` covers the selected round alone. Divide `exactly_one_rounds` or `multiple_rounds` by `sampled_rounds` to obtain the heatmap rate. For the summary, sum `shared_turns` across the 40 spaces and divide by `players × sampled_rounds`.
+
+Run `node scripts/simulate.mjs --games 10000` and `node scripts/simulate.mjs --games 100000` to regenerate the [10,000-game CSV](../data/simulation-10000.csv) and [100,000-game CSV](../data/simulation-100000.csv).
