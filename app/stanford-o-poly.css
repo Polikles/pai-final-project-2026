@@ -19,6 +19,7 @@
 
 .poly-header,
 .poly-layout,
+.poly-info,
 .poly-method {
   max-width: 74rem;
   margin-inline: auto;
@@ -29,8 +30,16 @@
   border-top: 4px solid var(--accent);
 }
 
+.poly-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
 .poly-course {
-  margin: 0 0 0.6rem;
+  margin: 0;
   color: var(--muted);
   font-weight: 650;
 }
@@ -60,9 +69,12 @@
   align-items: start;
 }
 
+.poly-layout[hidden] { display: none; }
+
 .poly-controls,
 .poly-board-card,
-.poly-results {
+.poly-results,
+.poly-info {
   min-width: 0;
   padding: clamp(0.75rem, 2.5vw, 1.5rem);
   border: 1px solid var(--line);
@@ -92,7 +104,15 @@
 .poly-window {
   display: block;
   padding: 0;
+  font-size: 1.0625rem;
   font-weight: 650;
+}
+
+.poly-control-help {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.35;
 }
 
 .poly-options {
@@ -103,7 +123,8 @@
 }
 
 .poly-options button,
-.poly-window select {
+.poly-window select,
+.poly-info-button {
   min-height: 2.5rem;
   border: 1px solid #9aae9e;
   border-radius: 0.52rem;
@@ -120,7 +141,14 @@
   white-space: nowrap;
 }
 
-.poly-options button:hover {
+.poly-info-button {
+  padding: 0.4rem 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.poly-options button:hover,
+.poly-info-button:hover {
   background: #dfede4;
 }
 
@@ -290,6 +318,31 @@
   color: var(--muted);
 }
 
+.poly-info p,
+.poly-info ul,
+.poly-info dl {
+  max-width: 76ch;
+}
+
+.poly-info h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.poly-info li + li {
+  margin-top: 0.35rem;
+}
+
+.poly-info dt {
+  margin-top: 0.6rem;
+  font-weight: 650;
+}
+
+.poly-info dd {
+  margin-inline-start: 0;
+  color: var(--muted);
+}
+
 .poly-method {
   margin-top: 1.5rem;
   padding-top: 0.65rem;
@@ -298,7 +351,15 @@
 }
 
 .poly-method p { margin: 0.35rem 0; }
+.poly-info a,
 .poly-method a { color: var(--accent); }
+
+.poly-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+}
 
 .poly-sr-only {
   position: absolute;

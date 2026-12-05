@@ -6,3 +6,4 @@
 | 2026-12-05 | Codex documented the experiment, researched game lengths, and implemented the simulation and heatmap. | The student selected the dice-only model, named Stanford-o-poly, wrote its premise and research question, chose the scenarios and simulation count, and supplied the prior prediction. |
 | 2026-12-05 | Codex checked the Hasbro rules, implemented the doubles control, and verified the paired comparison. | The student requested the rules-based control with the same settings and a comparison on the board and in the summary. |
 | 2026-12-05 | Codex packaged the comparison as a standalone HTML file and started a preview in WSL. | The student requested a portable page and a live preview to inspect both rule sets. |
+| 2026-12-05 | Codex added the project information view and linked the data and code through the repository. | The student specified the board orientation, control wording, and what the app should explain and link to. |

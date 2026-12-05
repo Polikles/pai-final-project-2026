@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import ProjectInfo from './ProjectInfo';
 import simulation from './simulation.json';
 import './stanford-o-poly.css';
 
@@ -28,6 +29,7 @@ const percentagePoint = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZer
 const fields = Array.from({ length: simulation.boardSize }, (_, index) => index);
 const measureNames = Object.fromEntries(measures.map(({ key, label }) => [key, label]));
 const ruleNames = Object.fromEntries(rules.map(({ key, label }) => [key, label]));
+const repositoryUrl = 'https://github.com/Polikles/pai-final-project-2026';
 
 function fieldLabel(field: number) {
   return String(field).padStart(2, '0');
@@ -38,10 +40,10 @@ function formatRate(rate: number) {
 }
 
 function fieldPosition(field: number) {
-  if (field < 10) return { gridRow: 11, gridColumn: 11 - field };
-  if (field < 20) return { gridRow: 21 - field, gridColumn: 1 };
-  if (field < 30) return { gridRow: 1, gridColumn: field - 19 };
-  return { gridRow: field - 29, gridColumn: 11 };
+  if (field < 10) return { gridRow: 1, gridColumn: field + 1 };
+  if (field < 20) return { gridRow: field - 9, gridColumn: 11 };
+  if (field < 30) return { gridRow: 11, gridColumn: 31 - field };
+  return { gridRow: 41 - field, gridColumn: 1 };
 }
 
 function sampleSize(rounds: number, roundWindow: RoundWindow) {
@@ -57,6 +59,7 @@ function topFields(counts: number[]) {
 }
 
 export default function App() {
+  const [showInfo, setShowInfo] = useState(false);
   const [players, setPlayers] = useState(4);
   const [rounds, setRounds] = useState(60);
   const [rule, setRule] = useState<Rule>('baseline');
@@ -64,6 +67,11 @@ export default function App() {
   const [roundWindow, setRoundWindow] = useState<RoundWindow>('allRounds');
   const [selectedField, setSelectedField] = useState(0);
   const fieldButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const infoHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (showInfo) infoHeading.current?.focus();
+  }, [showInfo]);
 
   const scenario = simulation.scenarios.find((entry) => entry.players === players && entry.rounds === rounds)!;
   const baseline = scenario.baseline[roundWindow];
@@ -108,16 +116,22 @@ export default function App() {
   return (
     <main className="poly-experiment">
       <header className="poly-header">
-        <p className="poly-course">Probability for AI</p>
+        <div className="poly-header-top">
+          <p className="poly-course">Probability for AI</p>
+          <button type="button" className="poly-info-button" aria-expanded={showInfo} onClick={() => setShowInfo(!showInfo)}>
+            {showInfo ? 'Back to heatmap' : 'Info'}
+          </button>
+        </div>
         <h1>Stanford-o-poly</h1>
         <p className="poly-intro">A goblin stole the cards that move players around the board. Where do two dice take them now?</p>
       </header>
 
-      <div className="poly-layout">
+      {showInfo && <ProjectInfo headingRef={infoHeading} />}
+      <div className="poly-layout" hidden={showInfo}>
         <section className="poly-controls" aria-labelledby="poly-controls-heading">
           <h2 id="poly-controls-heading">Explore the simulation</h2>
           <fieldset>
-            <legend>Players</legend>
+            <legend>Number of players</legend>
             <div className="poly-options">
               {simulation.playerCounts.map((count) => (
                 <button key={count} type="button" aria-pressed={players === count} onClick={() => setPlayers(count)}>{count}</button>
@@ -125,32 +139,35 @@ export default function App() {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Rounds</legend>
+            <legend>Number of rounds</legend>
             <div className="poly-options">
               {simulation.horizons.map((count) => (
                 <button key={count} type="button" aria-pressed={rounds === count} onClick={() => setRounds(count)}>{count}</button>
               ))}
             </div>
           </fieldset>
-          <fieldset>
+          <fieldset aria-describedby="poly-measure-help">
             <legend>Landing measure</legend>
             <div className="poly-options poly-measures">
               {measures.map(({ key, label }) => (
                 <button key={key} type="button" aria-pressed={measure === key} onClick={() => setMeasure(key)}>{label}</button>
               ))}
             </div>
+            <p className="poly-control-help" id="poly-measure-help">Choose whether to count spaces reached by exactly one player or by two or more players in the same round.</p>
           </fieldset>
-          <fieldset>
+          <fieldset aria-describedby="poly-rules-help">
             <legend>Movement rules</legend>
             <div className="poly-options poly-measures">
               {rules.map(({ key, label }) => (
                 <button key={key} type="button" aria-pressed={rule === key} onClick={() => setRule(key)}>{label}</button>
               ))}
             </div>
+            <p className="poly-control-help" id="poly-rules-help">The baseline gives each player one roll of two dice per round. The Monopoly variant adds extra rolls and jail.</p>
           </fieldset>
           <label className="poly-window">
             Rounds counted
             <select
+              aria-describedby="poly-rounds-help"
               value={roundWindow}
               onChange={(event) => setRoundWindow(event.currentTarget.value === 'lastRound' ? 'lastRound' : 'allRounds')}
             >
@@ -158,6 +175,7 @@ export default function App() {
               <option value="lastRound">Round {rounds} only</option>
             </select>
           </label>
+          <p className="poly-control-help" id="poly-rounds-help">Count all rounds up to the selected one, or just that round in each game.</p>
           <p className="poly-sample">{integer.format(simulation.trials)} simulated games per player count and rule set</p>
         </section>
 
@@ -249,9 +267,11 @@ export default function App() {
       </div>
 
       <footer className="poly-method">
-        <p>All landings are simulated. Everyone starts at field 00 and has one turn per round. Each moving player contributes their final destination.</p>
-        <p>The control adds a roll after doubles and sends a player to jail after three consecutive doubles. In jail, a player rolls to leave and moves on the third attempt at the latest. <a href="https://www.hasbro.com/common/instruct/00009.pdf#page=3">Hasbro classic rules</a></p>
-        <p>The 60-round setting draws on reported game lengths. <a href="https://monopoly-game.io/en/blog/how-long-does-monopoly-take">Monopoly Online</a></p>
+        <p>All players start on space 00. In the baseline, each player rolls two dice once per round and moves by their sum. The Monopoly variant adds extra rolls for doubles and sends a player to jail after three consecutive doubles.</p>
+        <nav className="poly-footer-links" aria-label="Project links">
+          <a href={repositoryUrl}>GitHub repository</a>
+          <a href={`${repositoryUrl}/blob/main/data/simulation.csv`}>Simulation data (CSV)</a>
+        </nav>
       </footer>
     </main>
   );
