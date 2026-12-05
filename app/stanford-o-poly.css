@@ -257,38 +257,37 @@
   overflow: hidden;
 }
 
-.poly-result-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.poly-result {
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: #f7faf7;
-}
-
-.poly-result h3 {
-  margin: 0;
-  font-size: 1rem;
+.poly-comparison {
+  width: 100%;
+  border-collapse: collapse;
   line-height: 1.3;
+  text-align: left;
 }
 
-.poly-result p {
-  margin: 0.35rem 0 0.12rem;
-  font-size: 1.125rem;
-  font-weight: 700;
+.poly-comparison th,
+.poly-comparison td {
+  padding: 0.6rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
-.poly-result span {
+.poly-comparison thead {
+  background: #edf3ee;
+}
+
+.poly-comparison tbody th {
+  font-weight: 650;
+}
+
+.poly-comparison td span {
+  display: block;
+  margin-top: 0.2rem;
   color: var(--muted);
 }
 
-.poly-shared {
-  grid-column: 1 / -1;
-  background: #edf3ee;
+.poly-comparison-note {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
 }
 
 .poly-method {
@@ -314,5 +313,11 @@
   .poly-layout {
     grid-template-areas: "controls" "board" "results";
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .poly-board-center {
+    grid-area: 2 / 2 / 11 / 11;
   }
 }

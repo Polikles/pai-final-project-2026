@@ -8,7 +8,13 @@ const measures = [
   { key: 'multiple', label: 'Two or more players' },
 ] as const;
 
+const rules = [
+  { key: 'baseline', label: 'One roll per turn' },
+  { key: 'doubles', label: 'Monopoly doubles' },
+] as const;
+
 type Measure = (typeof measures)[number]['key'];
+type Rule = (typeof rules)[number]['key'];
 type RoundWindow = 'allRounds' | 'lastRound';
 
 const palettes: Record<Measure, string[]> = {
@@ -18,8 +24,10 @@ const palettes: Record<Measure, string[]> = {
 
 const integer = new Intl.NumberFormat('en-US');
 const percentage = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+const percentagePoint = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZero', maximumFractionDigits: 2 });
 const fields = Array.from({ length: simulation.boardSize }, (_, index) => index);
 const measureNames = Object.fromEntries(measures.map(({ key, label }) => [key, label]));
+const ruleNames = Object.fromEntries(rules.map(({ key, label }) => [key, label]));
 
 function fieldLabel(field: number) {
   return String(field).padStart(2, '0');
@@ -51,19 +59,24 @@ function topFields(counts: number[]) {
 export default function App() {
   const [players, setPlayers] = useState(4);
   const [rounds, setRounds] = useState(60);
+  const [rule, setRule] = useState<Rule>('baseline');
   const [measure, setMeasure] = useState<Measure>('exactlyOne');
   const [roundWindow, setRoundWindow] = useState<RoundWindow>('allRounds');
   const [selectedField, setSelectedField] = useState(0);
   const fieldButtons = useRef<Array<HTMLButtonElement | null>>([]);
 
   const scenario = simulation.scenarios.find((entry) => entry.players === players && entry.rounds === rounds)!;
-  const counts = scenario[roundWindow];
+  const baseline = scenario.baseline[roundWindow];
+  const doubles = scenario.doubles[roundWindow];
+  const counts = scenario[rule][roundWindow];
   const sampledRounds = sampleSize(rounds, roundWindow);
   const availableColors = palettes[measure];
-  const scaleMin = Math.min(...counts[measure]) / sampledRounds;
-  const scaleMax = Math.max(...counts[measure]) / sampledRounds;
+  const scaleMin = Math.min(...baseline[measure], ...doubles[measure]) / sampledRounds;
+  const scaleMax = Math.max(...baseline[measure], ...doubles[measure]) / sampledRounds;
   const sampledTurns = players * sampledRounds;
-  const sharedTurns = sampledTurns - counts.exactlyOne.reduce((total, count) => total + count, 0);
+  const sharedChange = (doubles.sharedTurns - baseline.sharedTurns) / sampledTurns;
+  const fieldChange = (doubles[measure][selectedField] - baseline[measure][selectedField]) / sampledRounds;
+  const jailField = rule === 'doubles' ? simulation.jailField : null;
   const windowLabel = roundWindow === 'allRounds' ? `Rounds 1–${rounds}` : `Round ${rounds} only`;
 
   function moveFieldFocus(event: KeyboardEvent<HTMLButtonElement>, field: number) {
@@ -127,6 +140,14 @@ export default function App() {
               ))}
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Movement rules</legend>
+            <div className="poly-options poly-measures">
+              {rules.map(({ key, label }) => (
+                <button key={key} type="button" aria-pressed={rule === key} onClick={() => setRule(key)}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
           <label className="poly-window">
             Rounds counted
             <select
@@ -137,13 +158,13 @@ export default function App() {
               <option value="lastRound">Round {rounds} only</option>
             </select>
           </label>
-          <p className="poly-sample">{integer.format(simulation.trials)} simulated games per player count</p>
+          <p className="poly-sample">{integer.format(simulation.trials)} simulated games per player count and rule set</p>
         </section>
 
         <section className="poly-board-card" aria-labelledby="poly-board-heading">
           <div className="poly-board-head">
             <h2 id="poly-board-heading">Landing heatmap</h2>
-            <p>{players} players · {windowLabel}</p>
+            <p>{ruleNames[rule]} · {players} players · {windowLabel}</p>
           </div>
           <p id="poly-keyboard" className="poly-sr-only">Use the arrow keys to move around the numbered spaces. Space zero is the starting position.</p>
           <div className="poly-board" role="group" aria-labelledby="poly-board-heading" aria-describedby="poly-keyboard">
@@ -151,7 +172,7 @@ export default function App() {
               const rate = counts[measure][field] / sampledRounds;
               const relativeRate = scaleMin === scaleMax ? 0 : (rate - scaleMin) / (scaleMax - scaleMin);
               const colorIndex = Math.round(relativeRate * (availableColors.length - 1));
-              const label = `Field ${fieldLabel(field)}${field === 0 ? ', start' : ''}. ${measureNames[measure]}. ${formatRate(rate)} of rounds.`;
+              const label = `Field ${fieldLabel(field)}${field === 0 ? ', start' : ''}${field === jailField ? ', jail' : ''}. ${measureNames[measure]}. ${formatRate(rate)} of rounds.`;
 
               return (
                 <button
@@ -175,13 +196,14 @@ export default function App() {
               );
             })}
             <div className="poly-board-center" aria-live="polite">
-              <span className="poly-field-label">Field {fieldLabel(selectedField)}{selectedField === 0 && ' · Start'}</span>
+              <span className="poly-field-label">Field {fieldLabel(selectedField)}{selectedField === 0 && ' · Start'}{selectedField === jailField && ' · Jail'}</span>
               <strong>{formatRate(counts[measure][selectedField] / sampledRounds)}</strong>
               <span>{measureNames[measure]}</span>
               <span className="poly-field-count">{integer.format(counts[measure][selectedField])} of {integer.format(sampledRounds)} sampled rounds</span>
+              <span className="poly-field-count">{percentagePoint.format(fieldChange * 100)} pp with doubles</span>
             </div>
           </div>
-          <div className="poly-legend" aria-label={`Heat scale for this view, from ${formatRate(scaleMin)} to ${formatRate(scaleMax)} of rounds`}>
+          <div className="poly-legend" aria-label={`Shared heat scale for both rule sets, from ${formatRate(scaleMin)} to ${formatRate(scaleMax)} of rounds`}>
             <span>{formatRate(scaleMin)}</span>
             <div className="poly-swatches" aria-hidden="true">
               {availableColors.map((color) => <span key={color} style={{ backgroundColor: color }} />)}
@@ -191,29 +213,44 @@ export default function App() {
         </section>
 
         <section className="poly-results" aria-labelledby="poly-results-heading">
-          <h2 id="poly-results-heading">Most frequent landings</h2>
-          <div className="poly-result-grid">
-            {measures.map(({ key, label }) => {
-              const top = topFields(counts[key]);
-              return (
-                <div className="poly-result" key={key}>
-                  <h3>{label}</h3>
-                  <p>{top.fields.length ? `Field${top.fields.length > 1 ? 's' : ''} ${top.fields.map(fieldLabel).join(', ')}` : 'None observed'}</p>
-                  <span>{formatRate(top.maximum / sampledRounds)} of rounds</span>
-                </div>
-              );
-            })}
-            <div className="poly-result poly-shared">
-              <h3>Shared turns across the board</h3>
-              <p>{formatRate(sharedTurns / sampledTurns)} of all turns</p>
-              <span>The student predicted below 10% with 90% confidence.</span>
-            </div>
-          </div>
+          <h2 id="poly-results-heading">Compare landings</h2>
+          <table className="poly-comparison" aria-labelledby="poly-results-heading">
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                {rules.map(({ key, label }) => <th key={key} scope="col">{label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {measures.map(({ key, label }) => (
+                <tr key={key}>
+                  <th scope="row">{label}</th>
+                  {rules.map(({ key: ruleKey }) => {
+                    const top = topFields(scenario[ruleKey][roundWindow][key]);
+                    return (
+                      <td key={ruleKey}>
+                        <strong>{top.fields.length ? `Field${top.fields.length > 1 ? 's' : ''} ${top.fields.map(fieldLabel).join(', ')}` : 'None observed'}</strong>
+                        <span>{formatRate(top.maximum / sampledRounds)} of rounds</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Shared turns</th>
+                <td>{formatRate(baseline.sharedTurns / sampledTurns)}</td>
+                <td>{formatRate(doubles.sharedTurns / sampledTurns)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="poly-comparison-note">The shared-turn rates use all scheduled turns, including turns spent in jail. Doubles change the rate by {percentagePoint.format(sharedChange * 100)} percentage points.</p>
+          <p className="poly-comparison-note">The student predicted below 10% with 90% confidence for one roll per turn.</p>
         </section>
       </div>
 
       <footer className="poly-method">
-        <p>All landings are simulated. Everyone starts at field 00 and moves once per round by the sum of two dice.</p>
+        <p>All landings are simulated. Everyone starts at field 00 and has one turn per round. Each moving player contributes their final destination.</p>
+        <p>The control adds a roll after doubles and sends a player to jail after three consecutive doubles. In jail, a player rolls to leave and moves on the third attempt at the latest. <a href="https://www.hasbro.com/common/instruct/00009.pdf#page=3">Hasbro classic rules</a></p>
         <p>The 60-round setting draws on reported game lengths. <a href="https://monopoly-game.io/en/blog/how-long-does-monopoly-take">Monopoly Online</a></p>
       </footer>
     </main>
