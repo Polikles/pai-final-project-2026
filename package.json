@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "simulate": "node scripts/simulate.mjs",
+    "test": "node --test",
     "check": "node tools/check.mjs",
     "dev": "vite",
     "build": "vite build"
