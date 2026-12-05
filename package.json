@@ -8,7 +8,8 @@
     "test": "node --test",
     "check": "node tools/check.mjs",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "portable": "npm run build && node scripts/make-portable.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

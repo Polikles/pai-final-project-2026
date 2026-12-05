@@ -61,6 +61,8 @@ The rerun reproduced all baseline field counts at every horizon. Unit tests chec
 
 ## Reproduce locally
 
+Open the repository's `index.html` in a browser for a portable preview. The file contains the interface, styles, and both sets of simulated results.
+
 Use Node.js in a Linux checkout or a temporary Linux directory. The simulation and course checker require no dependencies.
 
 ```sh
@@ -68,8 +70,8 @@ npm ci
 node --test
 node scripts/simulate.mjs
 node tools/check.mjs
-npm run build
+npm run portable
 npm run dev
 ```
 
-The simulation writes `app/simulation.json`. The PAI upload uses the `app/` folder.
+The simulation writes `app/simulation.json`. Run `npm run portable` after changing the interface or data to refresh `index.html`. The PAI upload uses the `app/` folder.
