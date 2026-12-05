@@ -9,3 +9,7 @@ Name each record with a sequence number and a short title, such as `0001-choose-
 - **Consequences** describes the trade-offs and follow-up work.
 
 If a later record replaces an earlier decision, link the two records.
+
+## Decisions
+
+- [0001 — Precompute simulation results](0001-precompute-simulation-results.md)

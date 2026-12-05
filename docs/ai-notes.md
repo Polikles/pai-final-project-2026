@@ -3,3 +3,4 @@
 | Date | Tool and use | Student contribution |
 | --- | --- | --- |
 | 2026-12-05 | Codex reviewed the supplied course materials and drafted the assignment brief and repository documentation. | The student set the repository language, privacy, commit, and documentation conventions and brought a project idea to develop. |
+| 2026-12-05 | Codex documented the experiment, researched game lengths, and implemented the simulation and heatmap. | The student selected the dice-only model, named Stanford-o-poly, wrote its premise and research question, chose the scenarios and simulation count, and supplied the prior prediction. |
