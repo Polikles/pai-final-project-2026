@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import ProjectInfo from './ProjectInfo';
+import SharedLandingsChart from './SharedLandingsChart';
 import simulation from './simulation.json';
 import './stanford-o-poly.css';
 
@@ -30,6 +31,18 @@ const fields = Array.from({ length: simulation.boardSize }, (_, index) => index)
 const measureNames = Object.fromEntries(measures.map(({ key, label }) => [key, label]));
 const ruleNames = Object.fromEntries(rules.map(({ key, label }) => [key, label]));
 const repositoryUrl = 'https://github.com/Polikles/pai-final-project-2026';
+const csvFiles = [
+  { label: '1k', games: '1,000', file: 'simulation.csv' },
+  { label: '10k', games: '10,000', file: 'simulation-10000.csv' },
+  { label: '100k', games: '100,000', file: 'simulation-100000.csv' },
+];
+const finalHorizon = Math.max(...simulation.horizons);
+const fullBaseline = simulation.scenarios
+  .filter((entry) => entry.rounds === finalHorizon)
+  .reduce((pooled, entry) => ({
+    shared: pooled.shared + entry.baseline.allRounds.sharedTurns,
+    turns: pooled.turns + entry.players * entry.rounds * simulation.trials,
+  }), { shared: 0, turns: 0 });
 
 function fieldLabel(field: number) {
   return String(field).padStart(2, '0');
@@ -82,10 +95,19 @@ export default function App() {
   const scaleMin = Math.min(...baseline[measure], ...doubles[measure]) / sampledRounds;
   const scaleMax = Math.max(...baseline[measure], ...doubles[measure]) / sampledRounds;
   const sampledTurns = players * sampledRounds;
+  const baselineSharedRate = baseline.sharedTurns / sampledTurns;
   const sharedChange = (doubles.sharedTurns - baseline.sharedTurns) / sampledTurns;
   const fieldChange = (doubles[measure][selectedField] - baseline[measure][selectedField]) / sampledRounds;
   const jailField = rule === 'doubles' ? simulation.jailField : null;
   const windowLabel = roundWindow === 'allRounds' ? `Rounds 1–${rounds}` : `Round ${rounds} only`;
+  const chartValues = simulation.scenarios.filter((entry) => entry.players === players).map((entry) => {
+    const turns = players * sampleSize(entry.rounds, roundWindow);
+    return {
+      rounds: entry.rounds,
+      baseline: entry.baseline[roundWindow].sharedTurns / turns,
+      doubles: entry.doubles[roundWindow].sharedTurns / turns,
+    };
+  });
 
   function moveFieldFocus(event: KeyboardEvent<HTMLButtonElement>, field: number) {
     let target: number;
@@ -126,7 +148,7 @@ export default function App() {
         <p className="poly-intro">A goblin stole the cards that move players around the board. Where do two dice take them now?</p>
       </header>
 
-      {showInfo && <ProjectInfo headingRef={infoHeading} />}
+      {showInfo && <ProjectInfo headingRef={infoHeading} repositoryUrl={repositoryUrl} />}
       <div className="poly-layout" hidden={showInfo}>
         <section className="poly-controls" aria-labelledby="poly-controls-heading">
           <h2 id="poly-controls-heading">Explore the simulation</h2>
@@ -232,45 +254,67 @@ export default function App() {
 
         <section className="poly-results" aria-labelledby="poly-results-heading">
           <h2 id="poly-results-heading">Compare landings</h2>
+          <p className="poly-comparison-note">We compare ordinary rolls with the Monopoly rules for extra rolls and jail time to see how those rules together change where players land.</p>
           <table className="poly-comparison" aria-labelledby="poly-results-heading">
+            <caption>{players} players · {windowLabel}</caption>
             <thead>
               <tr>
                 <th scope="col">Measure</th>
-                {rules.map(({ key, label }) => <th key={key} scope="col">{label}</th>)}
+                {rules.map(({ key, label }) => (
+                  <th key={key} scope="col">
+                    {label}
+                    <span className="poly-column-note">{key === 'baseline' ? 'Doubles treated as ordinary rolls' : 'Extra rolls and jail'}</span>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {measures.map(({ key, label }) => (
                 <tr key={key}>
-                  <th scope="row">{label}</th>
+                  <th scope="row">Most frequent field<br />{label}</th>
                   {rules.map(({ key: ruleKey }) => {
                     const top = topFields(scenario[ruleKey][roundWindow][key]);
                     return (
                       <td key={ruleKey}>
                         <strong>{top.fields.length ? `Field${top.fields.length > 1 ? 's' : ''} ${top.fields.map(fieldLabel).join(', ')}` : 'None observed'}</strong>
-                        <span>{formatRate(top.maximum / sampledRounds)} of rounds</span>
+                        <span>{formatRate(top.maximum / sampledRounds)} of sampled rounds</span>
                       </td>
                     );
                   })}
                 </tr>
               ))}
               <tr>
-                <th scope="row">Shared turns</th>
-                <td>{formatRate(baseline.sharedTurns / sampledTurns)}</td>
-                <td>{formatRate(doubles.sharedTurns / sampledTurns)}</td>
+                <th scope="row">Turns ending on a shared field</th>
+                <td>{formatRate(baselineSharedRate)}<span>of all turns</span></td>
+                <td>{formatRate(doubles.sharedTurns / sampledTurns)}<span>of all turns</span></td>
               </tr>
             </tbody>
           </table>
-          <p className="poly-comparison-note">The shared-turn rates use all scheduled turns, including turns spent in jail. Doubles change the rate by {percentagePoint.format(sharedChange * 100)} percentage points.</p>
-          <p className="poly-comparison-note">The student predicted below 10% with 90% confidence for one roll per turn.</p>
+          <p className="poly-comparison-note">A turn is shared when a player ends on a field reached by another player in the same round. The rate uses all scheduled turns, including turns spent in jail. The doubles rules change it by {percentagePoint.format(sharedChange * 100)} percentage points.</p>
+          <h3 className="poly-hypothesis-heading">Research hypothesis</h3>
+          <p className="poly-comparison-note">Before running the simulation, we predicted with 90% confidence that fewer than 10% of baseline turns would end on a shared field.</p>
+          <p className="poly-comparison-note">Across {integer.format(fullBaseline.turns)} baseline turns, {formatRate(fullBaseline.shared / fullBaseline.turns)} were shared, below the 10% threshold. For the settings above, the baseline rate is {formatRate(baselineSharedRate)}, {baselineSharedRate < 0.1 ? 'also below 10%' : 'at or above 10%'}.</p>
         </section>
+        <SharedLandingsChart
+          players={players}
+          selectedRounds={rounds}
+          cumulative={roundWindow === 'allRounds'}
+          values={chartValues}
+          series={rules}
+          formatRate={formatRate}
+        />
       </div>
 
       <footer className="poly-method">
-        <p>All players start on space 00. In the baseline, each player rolls two dice once per round and moves by their sum. The Monopoly variant adds extra rolls for doubles and sends a player to jail after three consecutive doubles.</p>
+        <p>All players start on field 00. In the baseline &quot;one roll per turn&quot; variant, each player rolls two dice once per round and moves by their sum. The &quot;Monopoly doubles&quot; variant adds extra rolls for doubles and sends a player to jail after three consecutive doubles.</p>
         <nav className="poly-footer-links" aria-label="Project links">
           <a href={repositoryUrl}>GitHub repository</a>
-          <a href={`${repositoryUrl}/blob/main/data/simulation.csv`}>Simulation data (CSV)</a>
+          <span className="poly-downloads">
+            Simulation data (CSV)
+            {csvFiles.map(({ label, games, file }) => (
+              <a key={file} href={`${repositoryUrl}/blob/main/data/${file}`} aria-label={`Simulation data (CSV), ${games} games`}>{label}</a>
+            ))}
+          </span>
         </nav>
       </footer>
     </main>

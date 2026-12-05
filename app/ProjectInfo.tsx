@@ -1,14 +1,18 @@
 import React from 'react';
 import type { RefObject } from 'react';
 
-export default function ProjectInfo({ headingRef }: { headingRef: RefObject<HTMLHeadingElement> }) {
+export default function ProjectInfo({ headingRef, repositoryUrl }: {
+  headingRef: RefObject<HTMLHeadingElement>;
+  repositoryUrl: string;
+}) {
   return (
     <article className="poly-info" id="poly-info" aria-labelledby="poly-info-heading">
       <h2 id="poly-info-heading" ref={headingRef} tabIndex={-1}>Project information</h2>
-      <p>Polikles created Stanford-o-poly for Stanford's Probability for AI course in Fall 2026. The project explores where players land on a 40-space board and how doubles change the chance of sharing a space. Codex helped implement, test, and document the project.</p>
+      <p>The project explores where players land most frequently on a 40-space board and how doubles change the chance of two or more players landing in the same field.</p>
+      <p>Created by <a href={repositoryUrl}>Damian Szczęch</a> for Stanford's Probability for AI course in Fall 2026.</p>
 
       <h3>How the game works</h3>
-      <p>A mischievous goblin stole the cards that send players to other spaces. Everyone starts at space 00 and moves clockwise by the sum of two dice. The simulation tracks movement on the numbered board.</p>
+      <p>We were about to play a regular game of Stanford-o-poly a thousand times when a mischievous goblin stole the cards that send players to other spaces. It was surprising and annoying, but it helped us simplify the simulation. Everyone starts on field 00. In each round, players roll two dice and move clockwise by their sum. The simulation tracks movement on the numbered board and leaves out the players' bank balances.</p>
       <ul>
         <li><strong>One roll per turn.</strong> Each player rolls two dice once per round, including when the dice match.</li>
         <li><strong>Monopoly doubles.</strong> Doubles earn another roll. A third consecutive double in the same turn sends the player to jail on space 10. On later turns, a double lets them leave and move once, and they move with their third attempt if they are still in jail.</li>
@@ -32,6 +36,7 @@ export default function ProjectInfo({ headingRef }: { headingRef: RefObject<HTML
       <h3>How to read the results</h3>
       <p>Darker spaces have higher landing rates. The color scale is shared by the two rule sets for the selected settings. Select a space to see its estimate and the change with doubles in percentage points.</p>
       <p>The comparison table lists the most frequent spaces for both landing measures. The shared-turn rate divides turns that ended on a shared space by all scheduled turns in the sample.</p>
+      <p>The interactive results use 1,000 games per setting. We checked them against 10,000 and 100,000 games. Some fields swapped places at the top of the rankings, while the overall rates were similar. All three datasets are linked below.</p>
     </article>
   );
 }
