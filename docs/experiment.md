@@ -74,4 +74,6 @@ npm run portable
 npm run dev
 ```
 
-The simulation writes `app/simulation.json`. Run `npm run portable` after changing the interface or data to refresh `index.html`. The PAI upload uses the `app/` folder.
+The simulation writes [the CSV dataset](../data/simulation.csv) and derives `app/simulation.json` from it. Run `node scripts/simulate.mjs --from-csv` to rebuild the JSON from the existing CSV. Run `npm run portable` after changing the interface or data to refresh `index.html`. The PAI upload uses the `app/` folder.
+
+The CSV gives one row per space, rule set, player count, round count, and round window. `allRounds` covers the rounds through the selected round, while `lastRound` covers the selected round alone. Divide `exactly_one_rounds` or `multiple_rounds` by `sampled_rounds` to obtain the heatmap rate. For the summary, sum `shared_turns` across the 40 spaces and divide by `players × sampled_rounds`.

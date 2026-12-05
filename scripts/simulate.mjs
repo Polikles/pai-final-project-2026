@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { boardSize, jailField, takeDoublesTurn } from './doubles.mjs';
 
 const trials = 1_000;
@@ -7,6 +7,9 @@ const extraRollSeed = 167_911_429;
 const playerCounts = [2, 3, 4];
 const horizons = [10, 20, 60, 80, 100];
 const maxRounds = Math.max(...horizons);
+const rules = ['baseline', 'doubles'];
+const roundWindows = ['allRounds', 'lastRound'];
+const csvHeader = 'players,rounds,rule_set,round_window,space,sampled_rounds,exactly_one_rounds,multiple_rounds,shared_turns';
 
 // Park–Miller generator. Its nonzero states split evenly into six die faces.
 const modulus = 2_147_483_647;
@@ -30,7 +33,7 @@ function emptyCounts() {
   return {
     exactlyOne: Array(boardSize).fill(0),
     multiple: Array(boardSize).fill(0),
-    sharedTurns: 0,
+    sharedTurns: Array(boardSize).fill(0),
   };
 }
 
@@ -40,7 +43,7 @@ function countLandings(counts, occupancy) {
       counts.exactlyOne[field] += 1;
     } else if (players > 1) {
       counts.multiple[field] += 1;
-      counts.sharedTurns += players;
+      counts.sharedTurns[field] += players;
     }
   }
 }
@@ -50,10 +53,10 @@ function summarize(countsByRound) {
   const summaries = [];
 
   for (const [index, counts] of countsByRound.entries()) {
-    totals.sharedTurns += counts.sharedTurns;
     for (let field = 0; field < boardSize; field += 1) {
       totals.exactlyOne[field] += counts.exactlyOne[field];
       totals.multiple[field] += counts.multiple[field];
+      totals.sharedTurns[field] += counts.sharedTurns[field];
     }
 
     const rounds = index + 1;
@@ -62,7 +65,7 @@ function summarize(countsByRound) {
         allRounds: {
           exactlyOne: [...totals.exactlyOne],
           multiple: [...totals.multiple],
-          sharedTurns: totals.sharedTurns,
+          sharedTurns: [...totals.sharedTurns],
         },
         lastRound: counts,
       });
@@ -114,8 +117,76 @@ function simulate(playerCount, firstRoll, extraRoll) {
   }));
 }
 
-const firstRoll = diceRoller(seed);
-const extraRoll = diceRoller(extraRollSeed);
+function simulateCsv() {
+  const firstRoll = diceRoller(seed);
+  const extraRoll = diceRoller(extraRollSeed);
+  const lines = [csvHeader];
+
+  for (const players of playerCounts) {
+    for (const scenario of simulate(players, firstRoll, extraRoll)) {
+      for (const rule of rules) {
+        for (const window of roundWindows) {
+          const counts = scenario[rule][window];
+          const sampledRounds = trials * (window === 'allRounds' ? scenario.rounds : 1);
+          for (let space = 0; space < boardSize; space += 1) {
+            lines.push([
+              players, scenario.rounds, rule, window, space, sampledRounds,
+              counts.exactlyOne[space], counts.multiple[space], counts.sharedTurns[space],
+            ].join(','));
+          }
+        }
+      }
+    }
+  }
+
+  return lines.join('\n') + '\n';
+}
+
+function scenariosFromCsv(csv) {
+  const [header, ...lines] = csv.trimEnd().split(/\r?\n/);
+  const expectedRows = playerCounts.length * horizons.length * rules.length * roundWindows.length * boardSize;
+  if (header !== csvHeader || lines.length !== expectedRows) {
+    throw new Error('Unexpected columns or number of rows in simulation.csv.');
+  }
+
+  const scenarios = new Map();
+  for (const [index, line] of lines.entries()) {
+    const columns = line.split(',');
+    const [, , rule, window] = columns;
+    const numericColumns = [...columns.slice(0, 2), ...columns.slice(4)];
+    const [players, rounds, space, sampledRounds, exactlyOne, multiple, sharedTurns] = numericColumns.map(Number);
+    const expectedSample = trials * (window === 'allRounds' ? rounds : 1);
+
+    if (
+      columns.length !== 9 || numericColumns.some((value) => !/^\d+$/.test(value))
+      || !playerCounts.includes(players) || !horizons.includes(rounds)
+      || !rules.includes(rule) || !roundWindows.includes(window) || space >= boardSize
+      || sampledRounds !== expectedSample || exactlyOne + multiple > sampledRounds
+      || sharedTurns < 2 * multiple || sharedTurns > players * multiple
+    ) {
+      throw new Error(`Invalid data in simulation.csv on line ${index + 2}.`);
+    }
+
+    const key = `${players},${rounds}`;
+    if (!scenarios.has(key)) scenarios.set(key, { players, rounds, baseline: {}, doubles: {} });
+    const scenario = scenarios.get(key);
+    const counts = scenario[rule][window] ??= { exactlyOne: [], multiple: [], sharedTurns: 0 };
+
+    if (counts.exactlyOne[space] !== undefined) {
+      throw new Error(`Duplicate space in simulation.csv on line ${index + 2}.`);
+    }
+
+    counts.exactlyOne[space] = exactlyOne;
+    counts.multiple[space] = multiple;
+    counts.sharedTurns += sharedTurns;
+  }
+
+  return playerCounts.flatMap((players) => horizons.map((rounds) => scenarios.get(`${players},${rounds}`)));
+}
+
+const csvPath = new URL('../data/simulation.csv', import.meta.url);
+const fromCsv = process.argv[2] === '--from-csv';
+const csv = fromCsv ? readFileSync(csvPath, 'utf8') : simulateCsv();
 const data = {
   boardSize,
   jailField,
@@ -124,7 +195,11 @@ const data = {
   trials,
   playerCounts,
   horizons,
-  scenarios: playerCounts.flatMap((players) => simulate(players, firstRoll, extraRoll)),
+  scenarios: scenariosFromCsv(csv),
 };
 
+if (!fromCsv) {
+  mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
+  writeFileSync(csvPath, csv);
+}
 writeFileSync(new URL('../app/simulation.json', import.meta.url), JSON.stringify(data) + '\n');
