@@ -14,10 +14,12 @@ const rules = [
   { key: 'baseline', label: 'One roll per turn' },
   { key: 'doubles', label: 'Monopoly doubles' },
 ] as const;
+const roundWindows = ['allRounds', 'lastRound'] as const;
 
 type Measure = (typeof measures)[number]['key'];
 type Rule = (typeof rules)[number]['key'];
-type RoundWindow = 'allRounds' | 'lastRound';
+type RoundWindow = (typeof roundWindows)[number];
+type Scenario = (typeof simulation.scenarios)[number];
 
 const palettes: Record<Measure, string[]> = {
   exactlyOne: ['#edf5ef', '#dbeddf', '#bbdfc7', '#8cc5a1', '#63a77e', '#23714d', '#143e30'],
@@ -43,6 +45,13 @@ const fullBaseline = simulation.scenarios
     shared: pooled.shared + entry.baseline.allRounds.sharedTurns,
     turns: pooled.turns + entry.players * entry.rounds * simulation.trials,
   }), { shared: 0, turns: 0 });
+const overview = simulation.scenarios.find(({ players, rounds }) => players === 4 && rounds === 60)!;
+const highestSharedRate = Math.max(...simulation.scenarios.flatMap((scenario) =>
+  roundWindows.flatMap((window) => rules.map(({ key }) => sharedTurnRate(scenario, key, window))),
+));
+const chartTickStep = 0.05;
+const chartTickCount = Math.max(1, Math.ceil(highestSharedRate / chartTickStep));
+const chartTicks = Array.from({ length: chartTickCount + 1 }, (_, index) => index * chartTickStep);
 
 function fieldLabel(field: number) {
   return String(field).padStart(2, '0');
@@ -63,6 +72,14 @@ function sampleSize(rounds: number, roundWindow: RoundWindow) {
   return simulation.trials * (roundWindow === 'allRounds' ? rounds : 1);
 }
 
+function sharedTurnRate(scenario: Scenario, rule: Rule, roundWindow: RoundWindow) {
+  return scenario[rule][roundWindow].sharedTurns / (scenario.players * sampleSize(scenario.rounds, roundWindow));
+}
+
+function roundWindowLabel(rounds: number, roundWindow: RoundWindow) {
+  return roundWindow === 'allRounds' ? `Rounds 1–${rounds}` : `Round ${rounds} only`;
+}
+
 function topFields(counts: number[]) {
   const maximum = Math.max(...counts);
   return {
@@ -73,8 +90,8 @@ function topFields(counts: number[]) {
 
 export default function App() {
   const [showInfo, setShowInfo] = useState(false);
-  const [players, setPlayers] = useState(4);
-  const [rounds, setRounds] = useState(60);
+  const [players, setPlayers] = useState(overview.players);
+  const [rounds, setRounds] = useState(overview.rounds);
   const [rule, setRule] = useState<Rule>('baseline');
   const [measure, setMeasure] = useState<Measure>('exactlyOne');
   const [roundWindow, setRoundWindow] = useState<RoundWindow>('allRounds');
@@ -94,20 +111,19 @@ export default function App() {
   const availableColors = palettes[measure];
   const scaleMin = Math.min(...baseline[measure], ...doubles[measure]) / sampledRounds;
   const scaleMax = Math.max(...baseline[measure], ...doubles[measure]) / sampledRounds;
-  const sampledTurns = players * sampledRounds;
-  const baselineSharedRate = baseline.sharedTurns / sampledTurns;
-  const sharedChange = (doubles.sharedTurns - baseline.sharedTurns) / sampledTurns;
+  const baselineSharedRate = sharedTurnRate(scenario, 'baseline', roundWindow);
+  const doublesSharedRate = sharedTurnRate(scenario, 'doubles', roundWindow);
+  const sharedChange = doublesSharedRate - baselineSharedRate;
   const fieldChange = (doubles[measure][selectedField] - baseline[measure][selectedField]) / sampledRounds;
   const jailField = rule === 'doubles' ? simulation.jailField : null;
-  const windowLabel = roundWindow === 'allRounds' ? `Rounds 1–${rounds}` : `Round ${rounds} only`;
-  const chartValues = simulation.scenarios.filter((entry) => entry.players === players).map((entry) => {
-    const turns = players * sampleSize(entry.rounds, roundWindow);
-    return {
+  const windowLabel = roundWindowLabel(rounds, roundWindow);
+  const chartValues = simulation.scenarios.filter((entry) => entry.players === players)
+    .map((entry) => ({
       rounds: entry.rounds,
-      baseline: entry.baseline[roundWindow].sharedTurns / turns,
-      doubles: entry.doubles[roundWindow].sharedTurns / turns,
-    };
-  });
+      label: roundWindowLabel(entry.rounds, roundWindow),
+      baseline: sharedTurnRate(entry, 'baseline', roundWindow),
+      doubles: sharedTurnRate(entry, 'doubles', roundWindow),
+    }));
 
   function moveFieldFocus(event: KeyboardEvent<HTMLButtonElement>, field: number) {
     let target: number;
@@ -145,7 +161,11 @@ export default function App() {
           </button>
         </div>
         <h1>Stanford-o-poly</h1>
-        <p className="poly-intro">A goblin stole the cards that move players around the board. Where do two dice take them now?</p>
+        <p className="poly-intro">A goblin stole the cards that move players around the board. We simulate games with two, three, or four players to find where they land alone or together and how extra rolls for doubles and jail change those patterns.</p>
+        <div className="poly-finding">
+          <p><strong>Shared landings were more common early in the game, when players started together.</strong> Adding extra rolls for doubles and jail reduced the share of turns ending on a shared field at every cumulative checkpoint for all three player counts.</p>
+          <p>With {overview.players} players over the first {overview.rounds} rounds, that share fell from <strong>{formatRate(sharedTurnRate(overview, 'baseline', 'allRounds'))}</strong> to <strong>{formatRate(sharedTurnRate(overview, 'doubles', 'allRounds'))}</strong>.</p>
+        </div>
       </header>
 
       {showInfo && <ProjectInfo headingRef={infoHeading} repositoryUrl={repositoryUrl} gamesPerSetting={integer.format(simulation.trials)} />}
@@ -286,14 +306,14 @@ export default function App() {
               <tr>
                 <th scope="row">Turns ending on a shared field</th>
                 <td>{formatRate(baselineSharedRate)}<span>of all turns</span></td>
-                <td>{formatRate(doubles.sharedTurns / sampledTurns)}<span>of all turns</span></td>
+                <td>{formatRate(doublesSharedRate)}<span>of all turns</span></td>
               </tr>
             </tbody>
           </table>
           <p className="poly-comparison-note">A turn is shared when a player ends on a field reached by another player in the same round. The rate uses all scheduled turns, including turns spent in jail. The doubles rules change it by {percentagePoint.format(sharedChange * 100)} percentage points.</p>
           <h3 className="poly-hypothesis-heading">Research hypothesis</h3>
           <p className="poly-comparison-note">Before running the simulation, we predicted with 90% confidence that fewer than 10% of baseline turns would end on a shared field.</p>
-          <p className="poly-comparison-note">Across {integer.format(fullBaseline.turns)} baseline turns, {formatRate(fullBaseline.shared / fullBaseline.turns)} were shared, below the 10% threshold. For the settings above, the baseline rate is {formatRate(baselineSharedRate)}, {baselineSharedRate < 0.1 ? 'also below 10%' : 'at or above 10%'}.</p>
+          <p className="poly-comparison-note">Across {integer.format(fullBaseline.turns)} baseline turns through round {finalHorizon}, {formatRate(fullBaseline.shared / fullBaseline.turns)} were shared. The rate exceeded 10% over the first 10 rounds with three players and over the first 10 and 20 rounds with four players.</p>
         </section>
         <SharedLandingsChart
           players={players}
@@ -301,6 +321,8 @@ export default function App() {
           cumulative={roundWindow === 'allRounds'}
           values={chartValues}
           series={rules}
+          ticks={chartTicks}
+          difference={percentagePoint.format(sharedChange * 100)}
           formatRate={formatRate}
         />
       </div>

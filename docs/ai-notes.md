@@ -8,3 +8,4 @@
 | 2026-12-05 | Codex packaged the comparison as a standalone HTML file and started a preview in WSL. | The student requested a portable page and a live preview to inspect both rule sets. |
 | 2026-12-05 | Codex added the project information view and linked the data and code through the repository. | The student specified the board orientation, control wording, and what the app should explain and link to. |
 | 2026-12-05 | Codex ran the larger simulations, compared the rates and rankings, and added a chart and clearer comparison copy. | The student asked to test the sample sizes, supplied the author credit and revised prose, and specified what the comparison should explain. |
+| 2026-12-07 | Codex checked the estimates with one million games and updated the introduction, chart, and simulation data. | The student chose 100,000 games for the interactive results, requested the larger check, and asked for the main finding and round selection to be clearer. |

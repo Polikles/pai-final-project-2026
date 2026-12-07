@@ -58,6 +58,18 @@
   font-size: clamp(1rem, 2vw, 1.18rem);
 }
 
+.poly-finding {
+  max-width: 78ch;
+  margin-top: 1.15rem;
+  padding: 0.85rem 1rem;
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 0 0.65rem 0.65rem 0;
+  background: #e4eee6;
+}
+
+.poly-finding p { margin: 0; }
+.poly-finding p + p { margin-top: 0.45rem; }
+
 .poly-layout {
   display: grid;
   grid-template-areas:
@@ -87,6 +99,10 @@
 .poly-board-card { grid-area: board; }
 .poly-results { grid-area: results; }
 .poly-chart {
+  --chart-label-width: 7.5rem;
+  --chart-value-width: 4rem;
+  --chart-gap: 0.5rem;
+  --chart-padding: 0.55rem;
   grid-area: chart;
   margin: 0;
 }
@@ -352,8 +368,6 @@
 .poly-chart p {
   margin: 0.4rem 0;
   color: var(--muted);
-  text-align: justify;
-  hyphens: none;
 }
 
 .poly-chart-legend {
@@ -380,6 +394,22 @@
   content: "";
 }
 
+.poly-chart-axis {
+  position: relative;
+  height: 1.45rem;
+  margin-inline: calc(var(--chart-padding) + var(--chart-gap) + var(--chart-label-width))
+    calc(var(--chart-padding) + var(--chart-gap) + var(--chart-value-width));
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-chart-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
 .poly-chart-rows {
   margin: 0;
   padding: 0;
@@ -388,10 +418,10 @@
 
 .poly-chart-rows li {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
+  grid-template-columns: var(--chart-label-width) minmax(0, 1fr);
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.55rem;
+  gap: var(--chart-gap);
+  padding: 0.45rem var(--chart-padding);
   border-bottom: 1px solid var(--line);
 }
 
@@ -399,9 +429,9 @@
 
 .poly-chart-series {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4rem;
+  grid-template-columns: minmax(0, 1fr) var(--chart-value-width);
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--chart-gap);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -417,10 +447,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--bar-color);
-}
-
-.poly-chart .poly-chart-scale {
-  margin-top: 0.65rem;
 }
 
 .poly-info p,
@@ -493,8 +519,8 @@
     grid-area: 2 / 2 / 11 / 11;
   }
 
-  .poly-chart-rows li {
-    grid-template-columns: 4.65rem minmax(0, 1fr);
-    padding-inline: 0.25rem;
+  .poly-chart {
+    --chart-label-width: 4.65rem;
+    --chart-padding: 0.25rem;
   }
 }
