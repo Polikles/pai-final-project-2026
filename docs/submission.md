@@ -16,7 +16,9 @@ Run `node tools/check.mjs` from the repository root before uploading. In the Sta
 
 ## AI disclosure
 
-> I used OpenAI Codex to help implement and test the simulation and React website, verify the baseline calculation, compare sample sizes, draft the documentation and video script, and capture screenshots for the video. I used OpenAI ImageGen for the thumbnail illustration. My contributions included the project name and premise, the research question about solo and shared landings, the initial prediction, and decisions about the scenarios, the doubles and jail comparison, and the website's presentation.
+> I came up with the study, formulated the research question about solo and shared landings, and recorded my prediction before the first simulation. I chose the scenarios and rules to compare, named the project Stanford-o-poly, and wrote the goblin story and the core explanations. I decided what the project should communicate and how to present its findings.
+>
+> OpenAI Codex built and tested the React application and website, implemented and ran the simulations, verified the baseline calculation, and compared the results across sample sizes. It reviewed the project against Stanford's requirements, helped edit the documentation and draft the video script, and captured screenshots for the video. OpenAI ImageGen generated the thumbnail illustration.
 
 ## Thumbnail
 

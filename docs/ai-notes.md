@@ -2,8 +2,8 @@
 
 | Date | Tool and use | Student contribution |
 | --- | --- | --- |
-| 2026-12-05 | Codex reviewed the supplied course materials and drafted the assignment brief and repository documentation. | The student set the repository language, privacy, commit, and documentation conventions and brought a project idea to develop. |
-| 2026-12-05 | Codex documented the experiment, researched game lengths, and implemented the simulation and heatmap. | The student selected the dice-only model, named Stanford-o-poly, wrote its premise and research question, chose the scenarios and simulation count, and supplied the prior prediction. |
+| 2026-12-05 | Codex reviewed the supplied course materials and drafted the assignment brief and repository documentation. | The student originated the research idea and set the repository language, privacy, commit, and documentation conventions. |
+| 2026-12-05 | Codex implemented and ran the simulation, built the React website and heatmap, researched game lengths, and documented the experiment. | The student formulated the research question and prior prediction, chose the dice-only model, scenarios, and simulation count, named Stanford-o-poly, and wrote the goblin story and core explanations. |
 | 2026-12-05 | Codex checked the Hasbro rules, implemented the doubles control, and verified the paired comparison. | The student requested the rules-based control with the same settings and a comparison on the board and in the summary. |
 | 2026-12-05 | Codex packaged the comparison as a standalone HTML file and started a preview in WSL. | The student requested a portable page and a live preview to inspect both rule sets. |
 | 2026-12-05 | Codex added the project information view and linked the data and code through the repository. | The student specified the board orientation, control wording, and what the app should explain and link to. |
