@@ -4,9 +4,11 @@
 
 Which spaces most often receive exactly one player, and which most often receive more than one player in the same round, in games with two, three, or four players?
 
+The comparison lets players and board-game designers explore how movement rules change where players meet. It also shows how a shared starting position affects early rounds in a simple random walk.
+
 ## Prediction recorded before simulation
 
-The student is **90% confident** that **fewer than 10% of all rolls** will end on a space shared with at least one other player in the same round.
+The student's initial prediction was **90% confidence** that **fewer than 10% of all rolls** would end on a space shared with at least one other player in the same round. Each baseline turn has one roll, so the baseline turn rate evaluates this prediction.
 
 ## Model
 
@@ -15,7 +17,7 @@ All players start on space 0 of a loop of 40 numbered spaces. Each movement roll
 - **Baseline.** Each player rolls once per turn, with every field treated as neutral.
 - **Doubles control.** The first and second consecutive doubles in a turn each move the player and earn another roll. A third sends the player directly to jail on space 10 and ends their turn. An ordinary landing on space 10 is a visit. While in jail the player attempts to roll doubles on each turn. The first successful attempt releases them and moves them by the sum of the dice, ending the turn. On the third attempt, the player moves with the result even when the dice differ. The fines and card options are outside the movement model, and every other field stays neutral. [Hasbro's classic rules](https://www.hasbro.com/common/instruct/00009.pdf#page=3)
 
-Generate 100,000 games per rule set for each of the 2-, 3-, and 4-player settings. Run each game for 100 rounds and use its prefixes for the 10-, 20-, 60-, 80-, and 100-round comparisons. The same first roll, generated with seed `20261205`, is used for each paired turn in both variants. Extra rolls use a separate stream with seed `167911429`. [The round-count reference](sources.md) motivates the 60-round setting.
+The [simulation generator](../scripts/simulate.mjs) creates 100,000 games per rule set for each of the 2-, 3-, and 4-player settings, a total of 300,000 paired games. Each simulated game lasts 100 rounds. The 10-, 20-, 60-, and 80-round views reuse the corresponding opening rounds. The same first roll, generated with seed `20261205`, is used for each paired turn in both variants. Extra rolls use a separate stream with seed `167911429`. The board size and dice come from the simplified game design, and the player counts are the scenarios being compared. The 60-round setting approximates lengths reported by [Monopoly Online](sources.md).
 
 ## Measures
 
@@ -41,8 +43,6 @@ The table gives the percentage of turns on shared spaces across all rounds up to
 
 Across each generated game counted once through round 100, 5,642,276 of 90,000,000 turns (6.27%) ended on shared spaces. The prediction held for the pooled experiment and for each 60-round scenario. The shared-turn rate exceeded 10% for three players over the first 10 rounds and for four players over the first 10 and 20 rounds. The early excess is consistent with players starting together and reaching a narrower range of spaces in the first few moves.
 
-Regenerating the landing data produced an identical file. A numerical check compared all field rates against the exact model, calculated by propagating the two-dice distribution round by round. The reported rates describe the simulated rules and carry sampling variation.
-
 ## Doubles control results
 
 The table gives the percentage of scheduled turns with a shared landing across all rounds up to each horizon.
@@ -57,7 +57,13 @@ Across each generated game counted once through round 100, 5,149,057 of 90,000,0
 
 Over 60 rounds with four players, the most frequent exactly-one landing shifted from field 08 (9.41% of rounds) to field 10 (10.74%), which receives players sent to jail. The most frequent shared landing stayed at field 07 (0.61% and 0.57% of rounds, respectively).
 
-The rerun reproduced all baseline field counts at every horizon. Unit tests check extra rolls, jail entry, release, and ordinary visits to field 10. The results are simulation estimates for the chosen jail strategy.
+## Evaluation
+
+The rules and parameters are fixed by the design of the experiment. No model is fitted to observations, so a locked test set is unnecessary. Regenerating the 100,000-game landing data produces the same file. Unit tests check extra rolls, jail entry, release, and ordinary visits to field 10.
+
+The baseline can also be calculated directly. Start with all probability on space 00 and spread it each round according to the probabilities of the two-dice sums, wrapping around the board. If the probability that a given player reaches a space is `p`, the chance that one or more of the other `n − 1` players also reach it is `1 − (1 − p)^(n − 1)`. Weight this by `p` and sum over the 40 spaces to get the shared-turn rate for that round. Average the round rates for a cumulative comparison.
+
+With four players over the first 60 rounds, the direct calculation gives **9.12%**, compared with **9.11%** in the simulation. Across all 15 cumulative baseline scenarios, the biggest difference is about **0.027 percentage points**. For the 15 single-round baseline scenarios, it is about **0.095 percentage points**.
 
 ## Sample size check
 
@@ -73,6 +79,8 @@ We compared 1,000, 10,000, 100,000, and 1,000,000 games per player count and rul
 These rates pool the 100-round games for all player counts. Across the cumulative comparisons, the largest difference from the 100,000-game rate was 0.331 percentage points for 1,000 games, 0.111 points for 10,000 games, and about 0.03 points for 1,000,000 games. Every cumulative rate stayed on the same side of the 10% threshold at all four sample sizes. The doubles and jail variant had a lower rate in all 15 cumulative comparisons in the 1,000,000-game run.
 
 Across the cumulative comparisons, individual field rates differed by at most about 0.085 percentage points between 100,000 and 1,000,000 games. The leading field changed in 3 of 60 cumulative rankings and 27 of 60 single-round rankings. For four players over the first 60 rounds under the baseline, field 08 led exactly-one landings at 100,000 games. At 1,000,000 games, field 07 led field 08 by about 0.004 percentage points. The interactive view uses the 100,000-game data and reports the most frequent fields in that sample.
+
+These differences measure sensitivity to sample size. They are separate from the student's initial confidence in the prediction. The simulation describes a fixed-length movement model with a shared start, neutral spaces outside the modeled jail rule, and a single jail strategy. Real games add movement cards, other ways to enter and leave jail, and game-ending rules that can affect where and when players land.
 
 ## Reproduce locally
 

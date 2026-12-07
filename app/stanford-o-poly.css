@@ -391,12 +391,12 @@
 
 .poly-chart-axis {
   position: relative;
-  height: 1.45rem;
+  height: 1.65rem;
   margin-inline: calc(var(--chart-padding) + var(--chart-gap) + var(--chart-label-width))
     calc(var(--chart-padding) + var(--chart-gap) + var(--chart-value-width));
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -506,5 +506,11 @@
   .poly-chart {
     --chart-label-width: 4.65rem;
     --chart-padding: 0.25rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .poly-chart-axis span:nth-child(even):not(:last-child) {
+    display: none;
   }
 }

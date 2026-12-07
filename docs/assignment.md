@@ -22,7 +22,7 @@ For the **PDF**, export at most two pages. The starter template suggests includi
 
 For the **React app**, use `app/App.tsx` or `app/App.jsx` with a default-exported React component. Bundle JSON data and images locally, import assets from the app, and give files distinct names. The app must run without network access and may import only local files and `react`, `recharts`, `styled-components`, `react-icons/fa`, `sweetalert2`, and `katex`. The limits are 1 MB of code and 5 MB of data and images combined. Cite the data in the app itself.
 
-Use the starter bundle's `AGENTS.md` as the website reference for file types, prohibited APIs and markup, and accessibility. From the bundle root, run `node tools/check.mjs` to validate the app. For a local preview, run `npm install` once and then `npm run dev`. Upload the `app/` folder in the website section of the form.
+Use the starter bundle's `AGENTS.md` as the website reference for file types, prohibited APIs and markup, and accessibility. It specifies at least 16 px for text, at least 3:1 contrast, keyboard access and labels for controls, and text alternatives for pictures. From the bundle root, run `node tools/check.mjs` to validate the app. Review accessibility separately because that checker focuses on the upload rules. For a local preview, run `npm install` once and then `npm run dev` in a Linux checkout or WSL. Upload the `app/` folder in the website section of the form.
 
 ## How to submit
 
