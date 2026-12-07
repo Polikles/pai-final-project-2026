@@ -10,13 +10,13 @@ Submit through the [Stanford PAI final project form](https://pai.stanford.edu/pa
 | Thumbnail | [submission/thumbnail.png](../submission/thumbnail.png), 1280 × 720 PNG |
 | Website | Upload the [`app/` folder](../app/), which contains five files. `index.html` is the standalone local preview. |
 | Video | Use the [recording script](../submission/video-script.md) if the video requirement applies. Record in the form or upload an MP4, WebM, or MOV file up to 60 seconds and 250 MB. Students under 18 skip it. |
-| AI use | Review the draft below against the [AI use log](ai-notes.md) and add any tools or contributions missing from it. |
+| AI use | Use the disclosure below and update it if you use additional AI tools before submitting. See the [AI use log](ai-notes.md). |
 
 Run `node tools/check.mjs` from the repository root before uploading. In the Stanford preview, check the board, the Info view, and both round modes on the chart. The form runs its own upload checks before submission.
 
-## Draft AI disclosure
+## AI disclosure
 
-> I used OpenAI Codex to help implement and test the simulation and React website, verify the baseline calculation, compare sample sizes, and draft the documentation and video script. I used OpenAI ImageGen for the thumbnail illustration. My contributions included the project name and premise, the research question about solo and shared landings, the initial prediction, and decisions about the scenarios, the doubles and jail comparison, and the website's presentation.
+> I used OpenAI Codex to help implement and test the simulation and React website, verify the baseline calculation, compare sample sizes, draft the documentation and video script, and capture screenshots for the video. I used OpenAI ImageGen for the thumbnail illustration. My contributions included the project name and premise, the research question about solo and shared landings, the initial prediction, and decisions about the scenarios, the doubles and jail comparison, and the website's presentation.
 
 ## Thumbnail
 

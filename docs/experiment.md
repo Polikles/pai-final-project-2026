@@ -8,7 +8,7 @@ The comparison lets players and board-game designers explore how movement rules 
 
 ## Prediction recorded before simulation
 
-The student's initial prediction was **90% confidence** that **fewer than 10% of all rolls** would end on a space shared with at least one other player in the same round. Each baseline turn has one roll, so the baseline turn rate evaluates this prediction.
+Before running the first simulation, the student recorded **90% confidence** that **fewer than 10% of all rolls** would end on a space shared with at least one other player in the same round. Each baseline turn has one roll, so the baseline turn rate evaluates this prediction.
 
 ## Model
 
