@@ -37,6 +37,7 @@ const csvFiles = [
   { label: '1k', games: '1,000', file: 'simulation.csv' },
   { label: '10k', games: '10,000', file: 'simulation-10000.csv' },
   { label: '100k', games: '100,000', file: 'simulation-100000.csv' },
+  { label: '1M', games: '1,000,000', file: 'simulation-1000000.csv' },
 ];
 const finalHorizon = Math.max(...simulation.horizons);
 const fullBaseline = simulation.scenarios
@@ -155,7 +156,7 @@ export default function App() {
     <main className="poly-experiment">
       <header className="poly-header">
         <div className="poly-header-top">
-          <p className="poly-course">Probability for AI</p>
+          <p className="poly-course">Probability for AI Fall 2026</p>
           <button type="button" className="poly-info-button" aria-expanded={showInfo} onClick={() => setShowInfo(!showInfo)}>
             {showInfo ? 'Back to heatmap' : 'Info'}
           </button>

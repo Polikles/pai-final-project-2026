@@ -19,7 +19,6 @@
 
 .poly-header,
 .poly-layout,
-.poly-info,
 .poly-method {
   max-width: 74rem;
   margin-inline: auto;
@@ -59,7 +58,6 @@
 }
 
 .poly-finding {
-  max-width: 78ch;
   margin-top: 1.15rem;
   padding: 0.85rem 1rem;
   border-inline-start: 4px solid var(--accent);
@@ -110,9 +108,6 @@
 .poly-intro,
 .poly-control-help,
 .poly-method p,
-.poly-info p,
-.poly-info li,
-.poly-info dd,
 .poly-comparison-note {
   text-align: justify;
   hyphens: auto;
@@ -449,10 +444,9 @@
   background: var(--bar-color);
 }
 
-.poly-info p,
-.poly-info ul,
-.poly-info dl {
-  max-width: 76ch;
+.poly-info {
+  max-width: 78ch;
+  margin-inline: auto;
 }
 
 .poly-info h3 {
@@ -462,16 +456,6 @@
 
 .poly-info li + li {
   margin-top: 0.35rem;
-}
-
-.poly-info dt {
-  margin-top: 0.6rem;
-  font-weight: 650;
-}
-
-.poly-info dd {
-  margin-inline-start: 0;
-  color: var(--muted);
 }
 
 .poly-method {

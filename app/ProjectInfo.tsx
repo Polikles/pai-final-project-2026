@@ -9,35 +9,27 @@ export default function ProjectInfo({ headingRef, repositoryUrl, gamesPerSetting
   return (
     <article className="poly-info" id="poly-info" aria-labelledby="poly-info-heading">
       <h2 id="poly-info-heading" ref={headingRef} tabIndex={-1}>Project information</h2>
-      <p>The project explores where players land most frequently on a 40-space board and how doubles change the chance of two or more players landing in the same field.</p>
+      <p>Stanford-o-poly asks which spaces players land on alone or together and how extra rolls for doubles and jail change those patterns.</p>
       <p>Created by <a href={repositoryUrl}>Damian Szczęch</a> for Stanford's Probability for AI course in Fall 2026.</p>
 
-      <h3>How the game works</h3>
-      <p>A mischievous goblin stole the cards that send players to other spaces, leaving us with a simpler movement experiment. Everyone starts on field 00. In each round, players roll two dice and move clockwise by their sum. The simulation tracks movement on the numbered board and leaves out the players' bank balances.</p>
+      <h3>How the simulation works</h3>
+      <p>Two, three, or four players start on space 00 of a 40-space loop. Each round gives every player one scheduled turn. Players roll two dice and move clockwise by their sum. The model tracks movement and jail.</p>
       <ul>
-        <li><strong>One roll per turn.</strong> Each player rolls two dice once per round, including when the dice match.</li>
-        <li><strong>Monopoly doubles.</strong> Doubles earn another roll. A third consecutive double in the same turn sends the player to jail on space 10. On later turns, a double lets them leave and move once, and they move with their third attempt if they are still in jail.</li>
+        <li><strong>One roll per turn.</strong> Players roll two dice once, even when the dice match.</li>
+        <li><strong>Monopoly doubles.</strong> Players who roll a double move and roll again. A third consecutive double in one turn sends them straight to jail on space 10. On later turns, they leave jail and move once if they roll a double or reach their third attempt. <a href="https://www.hasbro.com/common/instruct/00009.pdf#page=3">Hasbro classic rules</a></li>
       </ul>
-      <p>The heatmap counts each player's final destination. A player waiting in jail contributes a scheduled turn without a landing. <a href="https://www.hasbro.com/common/instruct/00009.pdf#page=3">Hasbro classic rules</a></p>
-
-      <h3>What the settings mean</h3>
-      <dl>
-        <dt>Number of players</dt>
-        <dd>Choose two, three, or four players. Each setting has {gamesPerSetting} simulated games per rule set.</dd>
-        <dt>Number of rounds</dt>
-        <dd>Choose the comparison point in a game. The 60-round option comes from reported digital game lengths. <a href="https://monopoly-game.io/en/blog/how-long-does-monopoly-take">Monopoly Online</a></dd>
-        <dt>Landing measure</dt>
-        <dd>Choose the percentage of sampled rounds in which exactly one player landed on a space or at least two players landed there in the same round.</dd>
-        <dt>Movement rules</dt>
-        <dd>Choose which rule set to color on the board. The two use the same starting positions and first rolls, and the summary shows both side by side.</dd>
-        <dt>Rounds counted</dt>
-        <dd>Measure all rounds through the selected round, or use just that round from each simulated game.</dd>
-      </dl>
+      <p>For each player count, we simulate {gamesPerSetting} games with each rule set. Both rule sets use the same first roll for each corresponding turn. A landing is the player’s final destination after the turn. Players who stay in jail use a scheduled turn without recording a landing.</p>
 
       <h3>How to read the results</h3>
-      <p>Darker spaces have higher landing rates. The color scale is shared by the two rule sets for the selected settings. Select a space to see its estimate and the change with doubles in percentage points.</p>
-      <p>The comparison table lists the most frequent spaces for both landing measures. The shared-turn rate divides turns that ended on a shared space by all scheduled turns in the sample.</p>
-      <p>The interactive results use {gamesPerSetting} games per setting. At 1,000,000 games, the cumulative shared-turn rates differed by at most about 0.03 percentage points. Some fields with very similar rates swapped places at the top of the rankings.</p>
+      <p>Choose rounds 1 through the selected round or just that round in each game. The 60-round option is based on reported online game lengths. <a href="https://monopoly-game.io/en/blog/how-long-does-monopoly-take">Monopoly Online</a></p>
+      <ul>
+        <li><strong>Heatmap.</strong> For each space, the color shows how often exactly one player or two or more players ended a turn there, as a share of sampled rounds. Both rule sets use the same color scale for the current settings. Select a space to see its rate and how it changes between the two rule sets.</li>
+        <li><strong>Comparison table.</strong> See the leading spaces for each landing measure under both rule sets.</li>
+        <li><strong>Shared-turn chart.</strong> See the percentage of all scheduled turns that ended on a shared space anywhere on the board. If three players end on the same space in one round, the chart counts three shared turns. Turns spent waiting in jail remain in the total.</li>
+      </ul>
+
+      <h3>How stable are the results?</h3>
+      <p>At 1,000,000 games per setting, the shared-turn rates for rounds counted from the start differed from those shown here by at most about 0.03 percentage points. Spaces with similar rates sometimes swapped places in the rankings, especially in the single-round view.</p>
     </article>
   );
 }
