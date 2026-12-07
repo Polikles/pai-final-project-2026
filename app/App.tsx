@@ -148,7 +148,7 @@ export default function App() {
         <p className="poly-intro">A goblin stole the cards that move players around the board. Where do two dice take them now?</p>
       </header>
 
-      {showInfo && <ProjectInfo headingRef={infoHeading} repositoryUrl={repositoryUrl} />}
+      {showInfo && <ProjectInfo headingRef={infoHeading} repositoryUrl={repositoryUrl} gamesPerSetting={integer.format(simulation.trials)} />}
       <div className="poly-layout" hidden={showInfo}>
         <section className="poly-controls" aria-labelledby="poly-controls-heading">
           <h2 id="poly-controls-heading">Explore the simulation</h2>

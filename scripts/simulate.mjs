@@ -3,7 +3,8 @@ import { boardSize, jailField, takeDoublesTurn } from './doubles.mjs';
 
 const [mode, requestedTrials, ...extraArguments] = process.argv.slice(2);
 const supplemental = mode === '--games';
-const trials = supplemental ? Number(requestedTrials) : 1_000;
+const primaryTrials = 100_000;
+const trials = supplemental ? Number(requestedTrials) : primaryTrials;
 const seed = 20_261_205;
 const extraRollSeed = 167_911_429;
 const playerCounts = [2, 3, 4];
@@ -159,11 +160,11 @@ function simulateCsv() {
   return lines.join('\n') + '\n';
 }
 
-function scenariosFromCsv(csv) {
+function scenariosFromCsv(csv, csvName) {
   const [header, ...lines] = csv.trimEnd().split(/\r?\n/);
   const expectedRows = playerCounts.length * horizons.length * rules.length * roundWindows.length * boardSize;
   if (header !== csvHeader || lines.length !== expectedRows) {
-    throw new Error('Unexpected columns or number of rows in simulation.csv.');
+    throw new Error(`Unexpected columns or number of rows in ${csvName}.`);
   }
 
   const scenarios = new Map();
@@ -181,7 +182,7 @@ function scenariosFromCsv(csv) {
       || sampledRounds !== expectedSample || exactlyOne + multiple > sampledRounds
       || sharedTurns < 2 * multiple || sharedTurns > players * multiple
     ) {
-      throw new Error(`Invalid data in simulation.csv on line ${index + 2}.`);
+      throw new Error(`Invalid data in ${csvName} on line ${index + 2}.`);
     }
 
     const key = `${players},${rounds}`;
@@ -190,7 +191,7 @@ function scenariosFromCsv(csv) {
     const counts = scenario[rule][window] ??= { exactlyOne: [], multiple: [], sharedTurns: 0 };
 
     if (counts.exactlyOne[space] !== undefined) {
-      throw new Error(`Duplicate space in simulation.csv on line ${index + 2}.`);
+      throw new Error(`Duplicate space in ${csvName} on line ${index + 2}.`);
     }
 
     counts.exactlyOne[space] = exactlyOne;
@@ -201,7 +202,7 @@ function scenariosFromCsv(csv) {
   return playerCounts.flatMap((players) => horizons.map((rounds) => scenarios.get(`${players},${rounds}`)));
 }
 
-const csvName = supplemental ? `simulation-${trials}.csv` : 'simulation.csv';
+const csvName = trials === 1_000 ? 'simulation.csv' : `simulation-${trials}.csv`;
 const csvPath = new URL(`../data/${csvName}`, import.meta.url);
 const fromCsv = process.argv[2] === '--from-csv';
 const csv = fromCsv ? readFileSync(csvPath, 'utf8') : simulateCsv();
@@ -213,13 +214,13 @@ const data = {
   trials,
   playerCounts,
   horizons,
-  scenarios: scenariosFromCsv(csv),
+  scenarios: scenariosFromCsv(csv, csvName),
 };
 
 if (!fromCsv) {
   mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
   writeFileSync(csvPath, csv);
 }
-if (!supplemental) {
+if (trials === primaryTrials) {
   writeFileSync(new URL('../app/simulation.json', import.meta.url), JSON.stringify(data) + '\n');
 }
