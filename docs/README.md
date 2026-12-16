@@ -1,7 +1,7 @@
 # Project Documentation
 
 - [Final project brief](assignment.md) covers the course requirements and submission formats.
-- [Submission guide](submission.md) links to the thumbnail, video script, and AI disclosure.
+- [Submission guide](submission.md) links to the app, thumbnail, and finished video and includes the AI disclosure.
 - [Experiment](experiment.md) describes the research question, prior prediction, simulation, and local setup.
 - [Sources](sources.md) records where the project's references and data come from.
 - [Architecture decision records](adr/README.md) capture decisions that shape the project.

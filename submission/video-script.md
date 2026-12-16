@@ -1,6 +1,12 @@
-# Stanford-o-poly video script
+# Stanford-o-poly video
 
-Use the four stills named below. The cover is also available as the [submission thumbnail](thumbnail.png). The times are edit points to adjust to the voiceover. Keep the final video at or below 60 seconds. See the [submission guide](../docs/submission.md) for the upload limits.
+The [finished video](PAI_video_DS.mp4) runs for about 53 seconds. It uses the [submission thumbnail](thumbnail.png), two views of the landing heatmap, and the shared-turn chart. The narration and timing changed during recording.
+
+The “thousand games” evening is part of the goblin story. Each setting in the app uses **100,000 simulated games**. The final line refers to a separate check with **1,000,000 games per setting**.
+
+## Original recording plan
+
+The table preserves the draft script and suggested edit points. See the [submission guide](../docs/submission.md) for the final files.
 
 | Time | Show | Say |
 | --- | --- | --- |

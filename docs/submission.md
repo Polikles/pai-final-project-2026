@@ -8,17 +8,17 @@ Submit through the [Stanford PAI final project form](https://pai.stanford.edu/pa
 | --- | --- |
 | Project title | Stanford-o-poly |
 | Thumbnail | [submission/thumbnail.png](../submission/thumbnail.png), 1280 × 720 PNG |
-| Website | Upload the [`app/` folder](../app/), which contains five files. `index.html` is the standalone local preview. |
-| Video | Use the [recording script](../submission/video-script.md) if the video requirement applies. Record in the form or upload an MP4, WebM, or MOV file up to 60 seconds and 250 MB. Students under 18 skip it. |
+| Website | Upload the [`app/` folder](../app/), which contains five files. The standalone `index.html` and GitHub Pages link are for sharing the project separately. |
+| Video | Upload [PAI_video_DS.mp4](../submission/PAI_video_DS.mp4) separately. The finished recording runs for 52.89 seconds and is 21.54 MB, within the 60-second and 250 MB limits. |
 | AI use | Use the disclosure below and update it if you use additional AI tools before submitting. See the [AI use log](ai-notes.md). |
 
 Run `node tools/check.mjs` from the repository root before uploading. In the Stanford preview, check the board, the Info view, and both round modes on the chart. The form runs its own upload checks before submission.
 
 ## AI disclosure
 
-> I came up with the study, formulated the research question about solo and shared landings, and recorded my prediction before the first simulation. I chose the scenarios and rules to compare, named the project Stanford-o-poly, and wrote the goblin story and the core explanations. I decided what the project should communicate and how to present its findings.
+> I came up with the study, formulated the research question about solo and shared landings, and recorded my prediction before the first simulation. I chose the scenarios and rules to compare, named the project Stanford-o-poly, and wrote the goblin story and the core explanations. I decided how to present the findings, adapted the script, recorded the narration, and edited the video.
 >
-> OpenAI Codex built and tested the React application and website, implemented and ran the simulations, verified the baseline calculation, and compared the results across sample sizes. It reviewed the project against Stanford's requirements, helped edit the documentation and draft the video script, and captured screenshots for the video. OpenAI ImageGen generated the thumbnail illustration.
+> OpenAI Codex built and tested the React application and website, implemented and ran the simulations, verified the baseline calculation, and compared the results across sample sizes. It helped edit the documentation and draft the video script, captured screenshots, and reviewed the project and finished video against Stanford's requirements. OpenAI ImageGen generated the thumbnail illustration.
 
 ## Thumbnail
 
