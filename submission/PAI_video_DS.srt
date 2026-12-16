@@ -1,0 +1,73 @@
+1
+00:00:00,000 --> 00:00:02,680
+When do players land together most often
+
+2
+00:00:02,760 --> 00:00:05,200
+when everyone starts on the same square?
+
+3
+00:00:05,560 --> 00:00:09,520
+And how often will our pawns
+meet their friends during the game?
+
+4
+00:00:09,920 --> 00:00:11,680
+While we were preparing to play
+
+5
+00:00:11,760 --> 00:00:14,480
+our regular "1,000 Games
+of Stanford-o-poly" evening
+
+6
+00:00:14,560 --> 00:00:16,080
+to check out the answer,
+
+7
+00:00:16,160 --> 00:00:19,280
+a goblin stole the cards
+that move players around.
+
+8
+00:00:19,480 --> 00:00:22,920
+Now everyone moves only
+by rolling two dice.
+
+9
+00:00:23,200 --> 00:00:25,800
+Early on, the pawns keep meeting.
+
+10
+00:00:26,240 --> 00:00:29,600
+As the pawns spread out,
+they meet less often.
+
+11
+00:00:29,960 --> 00:00:32,840
+What changes when doubles
+earn another roll
+
+12
+00:00:32,920 --> 00:00:36,120
+and three doubles in one turn
+send you to jail?
+
+13
+00:00:36,680 --> 00:00:39,600
+With four players
+over the first 60 rounds,
+
+14
+00:00:39,680 --> 00:00:42,480
+the share of turns ending
+on a shared space
+
+15
+00:00:42,560 --> 00:00:47,840
+fell from 9.11% to 7.97%.
+
+16
+00:00:48,200 --> 00:00:52,840
+The same pattern held with
+a simulated million games per setting.

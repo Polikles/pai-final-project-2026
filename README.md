@@ -2,7 +2,7 @@
 
 **Where do players land together when everyone starts on the same square?** And how often will our pawns meet their friends during the game?
 
-[Explore the interactive board](https://polikles.github.io/pai-final-project-2026/) · [Watch the 53-second video](https://polikles.github.io/pai-final-project-2026/submission/PAI_video_DS.mp4)
+[Explore the interactive board](https://polikles.github.io/pai-final-project-2026/) · [Watch the 53-second video](https://polikles.github.io/pai-final-project-2026/submission/PAI_video_DS.mp4) · [English subtitles (SRT)](submission/PAI_video_DS.srt)
 
 A goblin stole the cards that move players around the board. That leaves two dice and a loop of 40 spaces. Stanford-o-poly lets players and game designers test how a change in the rules affects the chances of meeting. What happens if doubles earn an extra roll and three doubles in one turn send you to jail?
 
