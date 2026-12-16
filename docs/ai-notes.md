@@ -1,6 +1,6 @@
 # AI Use Log
 
-| Date | Tool and use | Student contribution |
+| Date or stage | Tool and use | Student contribution |
 | --- | --- | --- |
 | 2026-12-05 | Codex reviewed the supplied course materials and drafted the assignment brief and repository documentation. | The student originated the research idea and set the repository language, privacy, commit, and documentation conventions. |
 | 2026-12-05 | Codex implemented and ran the simulation, built the React website and heatmap, researched game lengths, and documented the experiment. | The student formulated the research question and prior prediction, chose the dice-only model, scenarios, and simulation count, named Stanford-o-poly, and wrote the goblin story and core explanations. |
@@ -11,3 +11,4 @@
 | 2026-12-07 | Codex checked the estimates with one million games and updated the introduction, chart, and simulation data. | The student chose 100,000 games for the interactive results, requested the larger check, and asked for the main finding and round selection to be clearer. |
 | 2026-12-07 | Codex audited the project against the supplied Stanford materials, independently checked the baseline with the two-dice distribution, and updated the website and documentation. Codex drafted the video script and submission disclosure. OpenAI ImageGen generated the thumbnail illustration. | The student provided the course materials and asked for the compliance review and submission materials. |
 | 2026-12-07 | Codex revised the script, captured the app screenshots, and prepared editing instructions. | The student confirmed the prediction was recorded before the first simulation and that the AI tool list was complete. The student chose the narrative opening and plans to record the voiceover and edit the video. |
+| Final review | Codex checked the finished video and app against the course requirements, reproduced the 100,000- and 1,000,000-game results, updated the README and submission guide, and set up GitHub Pages. | The student adapted the narration, recorded the voiceover and edited the video. The student chose to publish the app and recording and specified the contents of the README. |
